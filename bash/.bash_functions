@@ -130,9 +130,9 @@ function set_term_title_for_pwd () {
   for e in "${TERM_TITLE_BASE_DIRS[@]}"; do
     elen="${#e}"
     pwdprefix="${PWD:0:$elen}"
-	if [[ "$e" == "$PWD" ]]; then
-		# Retain default value.
-		continue
+    if [[ "$e" == "$PWD" ]]; then
+      # Retain default value.
+      continue
     elif [[ "$e" == "$pwdprefix" && -d "$pwdprefix" ]]; then
       cutpoint=$((elen + 1))
       pwdsuffix="${PWD:$cutpoint}"
