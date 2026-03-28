@@ -514,6 +514,7 @@ highlight rustConstant guifg=drew_green ctermfg=LightGreen
 highlight rustQuestionMark guifg=drew_salmon ctermfg=Brown gui=bold
 highlight rustSigil guifg=drew_watermelon ctermfg=LightRed gui=none
 highlight rustOperator guifg=drew_babyyellow ctermfg=Yellow
+highlight rustPanic guifg=drew_orange ctermfg=Brown
 highlight link rustSelf rustLifetime
 highlight link rustMacro Function
 
