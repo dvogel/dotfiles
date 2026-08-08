@@ -119,6 +119,16 @@ def RustConvertIfLetToMatch(text: string): list<string>
     endif
 enddef
 
+def RustMakeMut(): void
+    var savedView = winsaveview()
+    normal ^
+    if search('let\zs ') != 0
+        normal i mut
+    endif
+    winrestview(savedView)
+enddef
+
+
 def OmniLensTransformParseGivenWhenThen(textObj: dict<any>): list<string>
     if match(textObj["text"], '\cgiven_.*\(_when_\)\?.*_then_') == -1
         echo "Not a given-when-then"
@@ -155,6 +165,7 @@ b:omniLensAnalyzers = [function(OmniLensTransformParseGivenWhenThen)]
 
 setlocal statusline=%f\ %h%r\ %{%g:BuildRustStatusLine()%}%=%l,%c\ \ 
 
+command! -buffer RustMakeMut call RustMakeMut()
 omap <buffer> S :<C-U>call <SID>MarkSome()<CR>
 nmap <buffer> <leader>rb viwo<Esc>i&<Esc>
 nmap <buffer> <leader>rB ?&<CR>dl
@@ -168,6 +179,8 @@ nmap <buffer> <leader>Ok ciWOk(<C-r>-)<Esc>
 nmap <buffer> <leader>u "uyiwciW<C-r>u
 nmap <buffer> <leader>dynerr iBox<dyn Error + Send + Sync><Esc>
 imap <buffer> <leader>dynerr Box<dyn Error + Send + Sync>
+nmap <buffer> <leader>r :RcotCursorPath<CR>
+nmap <buffer> <leader>q :RcotMenu<CR>
 
 command! -buffer RustConvertIfLetToMatch setline('.', RustConvertIfLetToMatch(getline('.')))
 command! -buffer -nargs=1 BrowserDocsForCrate call BrowseDocsForCrate(<q-args>)
