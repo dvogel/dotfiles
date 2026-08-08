@@ -1,5 +1,49 @@
 ---
 $schema: "schema.json"
+_launchers:
+  launch-kitty: &launch-kitty
+    type: "button"
+    name: "launch-kitty"
+    widgets:
+      - type: "image"
+        src: "/usr/share/icons/hicolor/256x256/apps/kitty.png"
+    on_click: "!kitty"
+  launch-firefox: &launch-firefox
+    type: "button"
+    name: "launch-firefox"
+    widgets:
+      - type: "image"
+        src: "/usr/share/icons/hicolor/48x48/apps/firefox-esr.png"
+    on_click: "!/home/dvogel/firefox/firefox -ProfileManager"
+  launch-nautilus: &launch-nautilus
+    type: "button"
+    name: "launch-nautilus"
+    widgets:
+      - type: "image"
+        src: "/usr/share/icons/gnome-human/32x32/apps/nautilus.png"
+    on_click: "!nautilus"
+  launch-signal: &launch-signal
+    type: "button"
+    name: "launch-signal"
+    widgets:
+      - type: "image"
+        src: "/usr/share/icons/hicolor/128x128/apps/signal-desktop-beta.png"
+    on_click: "!signal-desktop-beta --password-store=gnome-libsecret"
+  launch-rustfolio: &launch-rustfolio
+    type: "button"
+    name: "launch-rustfolio"
+    widgets:
+      - type: "image"
+        src: "/home/dvogel/devel/rustfolio/icons/folder-icon.png"
+    on_click: "!rustfolio"
+  launch-steam: &launch-steam
+    type: "button"
+    name: "launch-steam"
+    widgets:
+      - type: "image"
+        src: "/home/dvogel/.local/share/icons/hicolor/256x256/apps/steam.png"
+    on_click: "!/home/dvogel/bin/steamwrapper"
+
 monitors:
   defaultMenu: &defaultMenu
     name: "defaultMenu"
@@ -12,36 +56,12 @@ monitors:
         name: "app-quicklaunch"
         class: "app-quicklaunch"
         bar:
-          - type: "button"
-            name: "launch-kitty"
-            widgets:
-              - type: "image"
-                src: "/usr/share/icons/hicolor/256x256/apps/kitty.png"
-            on_click: "!kitty"
-          - type: "button"
-            name: "launch-firefox"
-            widgets:
-              - type: "image"
-                src: "/usr/share/icons/hicolor/48x48/apps/firefox-esr.png"
-            on_click: "!/home/dvogel/opt/bin/firefox -ProfileManager"
-          - type: "button"
-            name: "launch-nautilus"
-            widgets:
-              - type: "image"
-                src: "/usr/share/icons/gnome-human/32x32/apps/nautilus.png"
-            on_click: "!nautilus"
-          - type: "button"
-            name: "launch-rustfolio"
-            widgets:
-              - type: "image"
-                src: "/home/dvogel/devel/rustfolio/icons/folder-icon.png"
-            on_click: "!rustfolio"
-          - type: "button"
-            name: "launch-steam"
-            widgets:
-              - type: "image"
-                src: "/home/dvogel/.local/share/icons/hicolor/256x256/apps/steam.png"
-            on_click: "!/home/dvogel/bin/steamwrapper"
+          - *launch-kitty
+          - *launch-firefox
+          - *launch-nautilus
+          - *launch-signal
+          - *launch-rustfolio
+          - *launch-steam
     center:
       - type: "clock"
         format: "%a, %d. %b  %I:%M %p"
@@ -75,6 +95,9 @@ monitors:
                   - type: button
                     label: <span>🔒 Lock</span>
                     on_click: '!ironbar bar defaultMenu hide-popup; swaylock'
+                  - type: button
+                    label: <span>🚪 Logout</span>
+                    on_click: '!systemctl --user stop niri.service'
                   - type: button
                     label: <span>💤 Suspend</span>
                     on_click: '!ironbar bar defaultMenu hide-popup; systemctl suspend'
