@@ -528,9 +528,8 @@ binds {
     // Mod+BracketLeft  { consume-or-expel-window-left; }
     // Mod+BracketRight { consume-or-expel-window-right; }
 
-    Alt+F { switch-focus-between-floating-and-tiling; }
+    Alt+F { toggle-window-floating; }
     Mod+R { switch-preset-column-width; }
-    Super+F { maximize-column; }
     Mod+Shift+F { fullscreen-window; }
     Super+C { center-column; }
 
