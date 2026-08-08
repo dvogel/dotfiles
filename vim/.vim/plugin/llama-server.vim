@@ -12,15 +12,37 @@ def g:ForgetLlamaChannel(ch: any): void
     endif
 enddef
 
-def ParseEventDataLine(ln: string): any
+# Returns a dict of one of these forms:
+#
+#  { ok: true, rawLine: "..." }
+#  { ok: true, httpStatus: int }
+#  { ok: true, httpStatus: int }
+#  { ok: true, ollamaResponse: dict<any> }
+def ParseEventDataLine(ln: string): dict<any>
     var strippedLine = substitute(
             substitute(ln, '[\r\n]\+', '', ''),
             '^data: ', '', '')
+
+    if len(strippedLine) == 0
+        return { ok: true, rawLine: strippedLine }
+    endif
+
+    # First give us a chance to surface API errors to the user.
+    # HTTP/1.1 000 ...
+    if len(strippedLine) >= 13 && strippedLine[0 : 9] == "HTTP/1.1 "
+        var httpStatus = str2nr(strippedLine[10 : 13])
+        if httpStatus >= 400
+            return { ok: false, httpStatus: httpStatus }
+        else
+            return { ok: true, httpStatus: httpStatus }
+        endif
+    endif
+
     try
         var parsed = json_decode(strippedLine)
-        return parsed
+        return { ok: true, ollamaResponse: parsed }
     catch
-        return strippedLine
+        return { ok: true, rawLine: strippedLine }
     endtry
 enddef
 
@@ -33,16 +55,32 @@ def g:ReceiveLlamaResponseLine(bufnr: number, ch: any, ln: string): void
 
     var bufAttrs = bufList[0]
 
-    var responseValue = ParseEventDataLine(ln)
+    var parseResult = ParseEventDataLine(ln)
+    if parseResult['ok'] == v:false
+        if has_key(parseResult, 'httpStatus')
+            echoerr "Llama API error: " .. string(parseResult['httpStatus'])
+        else
+            echoerr "Llama response error."
+        endif
+        return
+    endif
+
     var loggedText: any = v:null
-    if type(responseValue) == v:t_string
+    if has_key(parseResult, 'rawLine')
         # no-op
-    elseif type(responseValue) == v:t_dict
-        loggedText = responseValue['choices'][0]['delta']['content']
-    elseif type(responseValue) == v:t_none
-        # no-op
-    else
-        # no-op
+    elseif has_key(parseResult, 'ollamaResponse')
+        var ollamaResp = parseResult['ollamaResponse']
+
+        if has_key(ollamaResp, 'choices') # llama.cpp API
+            loggedText = ollamaResp['choices'][0]['delta']['content']
+        elseif has_key(ollamaResp, 'response') # llama.cpp API
+            loggedText = ollamaResp['response']
+        elseif has_key(ollamaResp, 'message') # llama.cpp API and ollama API streamed
+            loggedText = ollamaResp['message']['content']
+        else
+            echomsg "Could not interpret API response: " .. ln
+            return
+        endif
     endif
 
     if loggedText != v:null
@@ -61,6 +99,7 @@ def g:CreateNewLlamaLogBuffer(): void
     if g:llamaLogBufNr == -1
         new
         g:llamaLogBufNr = bufnr()
+        b:groupedBufExplorerName = "[LLM]"
         nmap <buffer> <Esc> :close<CR>
         setlocal noswapfile
         setlocal buftype=nofile
@@ -78,7 +117,50 @@ def g:CreateNewLlamaLogBuffer(): void
     endif
 enddef
 
-def g:LlamaConnect(prompt: string): void
+def g:LlamaGenerateInfill(prefix: string, suffix: string, options: dict<any>): void
+    if !exists("g:llamaServerAddress")
+        echoerr "You must set g:llamaServerAddress"
+        return
+    endif
+
+    if llamaChannel != v:null
+        ch_close(llamaChannel)
+        llamaChannel = v:null
+    endif
+
+    llamaChannel = ch_open(g:llamaServerAddress, {
+        "mode": "nl",
+        "drop": "never",
+        "callback": function(g:ReceiveLlamaResponseLine, [bufnr()]),
+        "close_cb": g:ForgetLlamaChannel,
+    })
+
+    var entityBodyData = {
+        "stream": true,
+        "temperature": 0.8,
+        "prompt": prefix,
+        "suffix": suffix,
+    }
+    for key in []
+        if has_key(options, key)
+            entityBodyData[key] = options[key]
+        endif
+    endfor
+    if exists("g:llamaModel")
+        entityBodyData["model"] = g:llamaModel
+    endif
+    var entityBody = json_encode(entityBodyData)
+
+    ch_sendraw(llamaChannel, "POST /api/generate HTTP/1.1\r\n")
+    ch_sendraw(llamaChannel, "Host: " .. g:llamaServerAddress .. "\r\n")
+    ch_sendraw(llamaChannel, "Content-Type: application/json\r\n")
+    ch_sendraw(llamaChannel, "Accept: text/event-stream\r\n")
+    ch_sendraw(llamaChannel, "Content-Length: " .. string(len(entityBody)) .. "\r\n")
+    ch_sendraw(llamaChannel, "\r\n")
+    ch_sendraw(llamaChannel, entityBody .. "\r\n\r\n")
+enddef
+
+def g:LlamaConnect(prompt: string, options: dict<any>): void
     if !exists("g:llamaServerAddress")
         echoerr "You must set g:llamaServerAddress"
         return
@@ -109,7 +191,7 @@ def g:LlamaConnect(prompt: string): void
         'vim': 'I am writing vimscript.',
     }
 
-    var systemPrompt = "You are a helpful assistant."
+    var systemPrompt = "Code generation."
     if has_key(filetypeSystemPrompts, ctxBufFiletype)
         systemPrompt = systemPrompt .. " " .. filetypeSystemPrompts[ctxBufFiletype]
     else
@@ -170,7 +252,7 @@ def g:LlamaConnect(prompt: string): void
     endif
     var entityBody = json_encode(entityBodyData)
 
-    ch_sendraw(llamaChannel, "POST /v1/chat/completions HTTP/1.1\r\n")
+    ch_sendraw(llamaChannel, "POST /api/chat HTTP/1.1\r\n")
     ch_sendraw(llamaChannel, "Host: " .. g:llamaServerAddress .. "\r\n")
     ch_sendraw(llamaChannel, "Content-Type: application/json\r\n")
     ch_sendraw(llamaChannel, "Accept: text/event-stream\r\n")
@@ -184,13 +266,13 @@ def g:PromptFromVisualSelection(): void
     var visEnd = getpos("'>")
     var lines = getline(visBegin[1], visEnd[1])
     var prompt = join(lines, "\n")
-    g:LlamaConnect(prompt)
+    g:LlamaConnect(prompt, {})
 enddef
 
 def g:MoveCursorToTheEndOfTheFileAsSave()
 enddef
 
-command! -nargs=1 LlmPrompt g:LlamaConnect(<q-args>)
+command! -nargs=1 LlmPrompt g:LlamaConnect(<q-args>, {})
 command! -range LlmSelection g:PromptFromVisualSelection()
 
 defcompile
