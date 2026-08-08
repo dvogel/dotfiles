@@ -35,6 +35,11 @@ function! ScplToggleNote()
 	endif
 endfunction
 
+function BuildScplStatusLine() abort
+    let wordcounts = wordcount()
+    return 'Words: ' . wordcounts['words']
+endfunction
+
 com! IndentDialog call ScplIndentDialog()
 com! ToggleNote call ScplToggleNote()
 
@@ -124,4 +129,5 @@ nmap <TAB> :call ScplCycleCharacter()<CR>
 " execute in the buffer context.
 inoremap <TAB> <C-R>=ScplCycleCharacter()<CR>
 
+setlocal statusline=%f\ %h%r\ %=%{%g:BuildScplStatusLine()%}\ ::\ %l,%c\ \ 
 
