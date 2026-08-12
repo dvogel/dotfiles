@@ -50,7 +50,7 @@ function! ConvertRubyStringToSymbol()
     call setpos('.', save_cursor)
 endfunction
 
-nmap <Leader>sts :call ConvertRubySymbolToString()<CR>
-nmap <Leader>STS :call ConvertRubyStringToSymbol()<CR>
-nmap <F8> :call ToggleLine("binding.pry")<CR> 
+nmap <buffer> <Leader>sts :call ConvertRubySymbolToString()<CR>
+nmap <buffer> <Leader>STS :call ConvertRubyStringToSymbol()<CR>
+nmap <buffer> <F8> :call ToggleLine("binding.pry")<CR>
 
