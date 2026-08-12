@@ -171,6 +171,14 @@ if [[ -n "${GOROOT}" && -e "${GOROOT}/bin" ]]; then
     prepend_to_path "${GOROOT}/bin"
 fi
 
+if on_macos; then
+  if command -v greadlink >/dev/null; then
+    if command -v git >/dev/null; then
+      git_base_dir="$(dirname "$(dirname "$(greadlink -f "$(command -v git)")")")"
+      quiet_source "${git_base_dir}/etc/bash_completion.d/git-completion.bash"
+    fi
+  fi
+fi
 quiet_source "${HOME}/.git-completion.bash"
 quiet_source "${HOME}/.git-prompt.sh"
 quiet_source "${HOME}/.rvm/scripts/rvm" # This loads RVM into a shell session.

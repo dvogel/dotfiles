@@ -388,10 +388,20 @@ base64_pad() {
   echo -n "${input}${padding}"
 }
 
+format_unix_timestamp() {
+  dt="$(cat)"
+  on_macos && date -r "$dt" '+%Y-%m-%d %H:%M:%S'
+  # not sure what to do about linux
+}
+
 jwt_decode() {
   local token="$(cat)"
   echo "$token" | awk -F. '{ print $1 }' | base64_pad | base64 -d | jq .
   echo "$token" | awk -F. '{ print $2 }' | base64_pad | base64 -d | jq .
+  local exp="$(echo "$token" | awk -F. '{ print $2 }' | base64_pad | base64 -d | jq -r .exp | format_unix_timestamp)"
+  local iat="$(echo "$token" | awk -F. '{ print $2 }' | base64_pad | base64 -d | jq -r .iat | format_unix_timestamp)"
+  echo "Issued at: $iat"
+  echo "Expires at: $exp"
 }
 
 jwt_decode_authorization_header() {
