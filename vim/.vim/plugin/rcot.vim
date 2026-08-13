@@ -4,6 +4,20 @@ import "cmdmenu.vim"
 
 var rcotBin = "/home/dvogel/devel/rcot/target/debug/rcot"
 
+def BuildFzfFdCommand(binName: string): string
+    return binName .. " -t f -e rs --one-file-system"
+enddef
+
+def BuildFzfDefaultCommand(): string
+    if executable("fd")
+        return BuildFzfFdCommand("fd")
+    elseif executable("fdfind")
+        return BuildFzfFdCommand("fdfind")
+    else
+        throw "Cannot find fd"
+    endif
+enddef
+
 def RunRcotCursorPath(Callback: func): void
     job_start(
         [rcotBin, "cursor-path", "--json", expand("%"), line("."), col(".")],
@@ -33,6 +47,9 @@ def PrintRcotCursorPath(msg: dict<any>): void
                 accum ..= " -> "
             endif
             accum ..= path.label
+            if has_key(path, "text") && path.text != v:null
+                accum ..= "(" .. path.text .. ")"
+            endif
             idx += 1
         endfor
         echo accum
@@ -41,12 +58,55 @@ def PrintRcotCursorPath(msg: dict<any>): void
     endif
 enddef
 
+def MoveFunctionToDestinationFile(funcName: string, srcFile: string, selectedFile: string): void
+    echo "Would run: rcot move-function " .. funcName .. " '" .. srcFile .. "' '" .. selectedFile .. "'"
+enddef
+
+def SelectDestinationFile(Callback: func, options: dict<any>): void
+    var bufId: number
+    bufId = term_start('fzf', {
+        "term_name": "rcot: select destination file",
+        "term_finish": "open",
+        "env": {
+            "FZF_DEFAULT_COMMAND": BuildFzfDefaultCommand()
+        },
+        "exit_cb": (job: job, exitCode: number) => {
+            while job_status(job) == "run"
+                term_wait(bufId, 50)
+                sleep 50m
+            endwhile
+            term_wait(bufId, 50)
+            var selectedFile = getbufoneline(bufId, 1)
+            close
+            if len(selectedFile) == 0
+                echo "No file selected"
+                return
+            elseif filereadable(selectedFile) == 0
+                echo "Selected file could not be found: " .. string(selectedFile)
+            else
+                echo "Selected file: " .. string(selectedFile)
+            endif
+            Callback(selectedFile)
+        }
+    })
+enddef
+
 def ShowRcotMenu(msg: dict<any>): void
     var rcotMenu = []
 
     for pathSeg in msg.path
-        if pathSeg.label == "ItemFn"
-            extend(rcotMenu, [["Move function", "RcotMoveFunction"]])
+        if pathSeg.label == "ItemFn" && pathSeg.text != v:null
+            extend(rcotMenu, [
+                [
+                    "Move function",
+                    function("SelectDestinationFile", [
+                            function(MoveFunctionToDestinationFile, [
+                                pathSeg.text,
+                                expand("%")
+                            ])
+                    ])
+                ]
+            ])
         endif
     endfor
 
