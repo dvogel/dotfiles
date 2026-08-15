@@ -4,6 +4,12 @@ import "cmdmenu.vim"
 
 var rcotBin = "/home/dvogel/devel/rcot/target/debug/rcot"
 
+def BuildFzfColorSpec(): string
+    # TODO: I should probably map to vim color scheme names through
+    # v:colornames
+    return "--color bg:#1b1b1b,fg:#a0a0a0,current-fg:#c6d80e:regular,gutter:#1b1b1b,pointer:#c6d80e:dim,hl:#cb3725,hl+:#cb3725:regular,prompt:#c6d80e"
+enddef
+
 def BuildFzfFdCommand(binName: string): string
     return binName .. " -t f -e rs --one-file-system"
 enddef
@@ -64,7 +70,7 @@ enddef
 
 def SelectDestinationFile(Callback: func, options: dict<any>): void
     var bufId: number
-    bufId = term_start('fzf', {
+    bufId = term_start("fzf " .. BuildFzfColorSpec(), {
         "term_name": "rcot: select destination file",
         "term_finish": "open",
         "env": {

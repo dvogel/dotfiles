@@ -93,6 +93,7 @@ hi Error guibg=drew_bloodred guifg=drew_ltgray
 hi ModeMsg gui=bold
 hi StatusLine gui=bold guibg=drew_darkgray guifg=drew_almostblack
 hi StatusLineNC gui=none guibg=drew_darkgray guifg=drew_almostblack
+hi StatusLineTerm gui=bold guibg=drew_darkgray guifg=drew_almostblack
 hi VertSplit gui=none guibg=drew_midgray
 hi Visual gui=reverse guifg=NONE guibg=NONE
 hi VisualNOS gui=underline,bold
