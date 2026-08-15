@@ -70,7 +70,8 @@ monitors:
     end:
       - type: "volume"
       - type: "battery"
-        icon_size: 16
+        show_if: "[ -f /sys/class/power_supply/BAT0 ]"
+        icon_size: 24
       - type: "custom"
         name: power-menu
         class: power-menu
