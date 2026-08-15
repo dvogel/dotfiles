@@ -118,7 +118,7 @@ layout {
     // You can change how the focus ring looks.
     focus-ring {
         // Uncomment this line to disable the focus ring.
-        // off
+        on
 
         // How many logical pixels the ring extends out from the windows.
         width 4
@@ -193,12 +193,12 @@ layout {
     // Left and right struts will cause the next window to the side to always be visible.
     // Top and bottom struts will simply add outer gaps in addition to the area occupied by
     // layer-shell panels and regular gaps.
-    struts {
-        left 16
-        right 16
-        top 16
-        bottom 16
-    }
+    // struts {
+    //     left 16
+    //     right 16
+    //     top 16
+    //     bottom 16
+    // }
 
     // When to center a column when changing focus, options are:
     // - "never", default behavior, focusing an off-screen column will keep at the left
@@ -512,9 +512,9 @@ binds {
     Ctrl+Alt+7 { focus-workspace 7; }
     Ctrl+Alt+8 { focus-workspace 8; }
     Ctrl+Alt+9 { focus-workspace 9; }
-	Super+1 { set-window-width "33%"; }
+	Super+1 { set-window-width "33.3333334%"; }
 	Super+2 { set-window-width "50%"; }
-	Super+3 { set-window-width "66%"; }
+	Super+3 { set-window-width "66.6666667%"; }
 	Super+4 { maximize-column; }
 	Super+Shift+T { toggle-column-tabbed-display; }
 
