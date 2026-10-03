@@ -170,6 +170,12 @@ omap <buffer> S :<C-U>call <SID>MarkSome()<CR>
 nmap <buffer> <leader>rb viwo<Esc>i&<Esc>
 nmap <buffer> <leader>rB ?&<CR>dl
 nmap <buffer> <C-;> A;<Esc>
+# This is a shortcut to ease changing an import like:
+#     `use anyhow::anyhow;`
+# into
+#     `use anyhow::{anyhow}`
+# The insert mode cursor will be placed just inside the closing bracket.
+nmap <buffer> <C-u> cw{<C-R>-}<Left>
 nmap <buffer> <leader>some ciwSome(<C-r>-)<Esc>
 nmap <buffer> <leader>Some ciWSome(<C-r>-)<Esc>
 nmap <buffer> <leader>err ciwErr(<C-r>-)<Esc>
