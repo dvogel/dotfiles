@@ -32,6 +32,7 @@ function! SetLspOptionsAgain() abort
                 \   highlightDiagInline: v:false,
                 \   hoverInPreview: v:true,
                 \   ignoreMissingServer: v:false,
+                \   incrementalSync: v:false,
                 \   keepFocusInReferences: v:false,
                 \   noNewlineInCompletion: v:true,
                 \   omniComplete: v:true,
@@ -70,16 +71,22 @@ if executable('gopls')
 endif
 
 if executable('rust-analyzer')
+    let rustAnalyzerExePath = exepath('rust-analyzer')
     let initializationOptions = {
-                \        "rust-analyzer.cargo.targetDir": v:true,
                 \        "rust-analyzer.completion.autoimport.enable": v:true,
                 \        "rust-analyzer.check.ignore": ["unused_imports", "unused_variables"],
                 \        "rust-analyzer.check.targets": ["aarch64-apple-darwin", "aarch64-unknown-linux-musl"],
-                \        "rust-analyzer.imports.granularity.group": "module",
                 \        "rust-analyzer.references.excludeImports": v:true,
                 \        "rust-analyzer.references.excludeTests": v:true,
                 \    }
-    let cmdlineArgs = ['--log-file', getenv('HOME') . "/tmp/rust-analyzer.log"]
+
+    if executable('rust-analyzer-wrapper.sh')
+        let rustAnalyzerExePath = exepath('rust-analyzer-wrapper.sh')
+        let initializationOptions = json_decode(system(rustAnalyzerExePath . " --initialization-options"))
+        echomsg
+    endif
+
+    let cmdlineArgs = ['-v', '-v', '-v', '--log-file', getenv('HOME') . "/tmp/rust-analyzer.log"]
     " let configPath = getenv('HOME') . "/rust-analyzer.cargo.config.toml"
     " if filereadable(configPath)
     "     call extend(cmdlineArgs, ['--config-path', shellescape(configPath)])
@@ -87,7 +94,7 @@ if executable('rust-analyzer')
     call LspAddServer([#{
                 \    name: 'rustlang',
                 \    filetype: ['rust'],
-                \    path: exepath('rust-analyzer'),
+                \    path: rustAnalyzerExePath,
                 \    args: cmdlineArgs,
                 \    syncInit: v:true,
                 \    initializationOptions: initializationOptions,
