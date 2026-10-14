@@ -40,9 +40,6 @@
 [submodule "vim-dockerfile"]
 	path = vim/.vim/pack/plugins/start/vim-dockerfile
 	url = https://github.com/honza/dockerfile.vim.git
-[submodule "vim/.vim/bundle/vim-bats"]
-	path = vim/.vim/pack/plugins/start/vim-bats
-	url = git@github.com:markcornick/vim-bats.git
 [submodule "dart-vim-plugin"]
 	path = vim/.vim/pack/plugins/start/dart-vim-plugin
 	url = git@github.com:dart-lang/dart-vim-plugin.git
@@ -64,9 +61,6 @@
 [submodule "vim-raml"]
 	path = vim/.vim/pack/plugins/start/vim-raml
 	url = https://github.com/IN3D/vim-raml.git
-[submodule "vim-csharp"]
-	path = vim/.vim/pack/plugins/start/vim-csharp
-	url = git@github.com:OrangeT/vim-csharp.git
 [submodule "vim-ruby-refactoring"]
 	path = vim/.vim/pack/plugins/start/vim-ruby-refactoring
 	url = https://github.com/ecomba/vim-ruby-refactoring.git
