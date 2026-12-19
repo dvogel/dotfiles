@@ -1,37 +1,41 @@
-" Vim indent file
-" Language: Yaml
-" Author: Ian Young
-" Get it bundled for pathogen: https://github.com/avakhov/vim-yaml
+vim9script
 
 if exists("b:did_indent")
   finish
 endif
-"runtime! indent/ruby.vim
-"unlet! b:did_indent
-let b:did_indent = 1
+b:did_indent = 1
 
 setlocal expandtab
 setlocal autoindent
 setlocal tabstop=2
 setlocal softtabstop=2
 setlocal shiftwidth=2
-setlocal indentexpr=GetYamlIndent()
+setlocal indentexpr=<SID>GetYamlIndent()
 setlocal indentkeys=o,O,*<Return>,!^F
 setlocal nowrap
 
-function! GetYamlIndent()
-  let lnum = v:lnum - 1
+def GetYamlIndent()
+  var lnum = v:lnum - 1
   if lnum == 0
     return 0
   endif
-  let line = substitute(getline(lnum),'\s\+$','','')
-  let indent = indent(lnum)
-  let increase = indent + &sw
+  var line = substitute(getline(lnum),'\s\+$','','')
+  var indent = indent(lnum)
+  var increase = indent + &sw
   if line =~ ':$'
     return increase
   else
     return indent
   endif
-endfunction
+enddef
 
-" vim:set sw=2:
+if exists(':JsonSchemaForBuffer') == 2
+  var path = expand('%:p')->tr('\', '/')
+  if path->stridx('/.github/workflows/') >= 0
+    JsonSchemaForBuffer github-workflow.json
+  elseif path->stridx('/.github/actions/') >= 0
+    JsonSchemaForBuffer github-action.json
+  endif
+endif
+
+# vim:set sw=2:
