@@ -8,13 +8,15 @@ _launchers:
       - type: "image"
         src: "/usr/share/icons/hicolor/256x256/apps/kitty.png"
     on_click: "!kitty"
+    icon_size: 16
   launch-firefox: &launch-firefox
     type: "button"
     name: "launch-firefox"
     widgets:
       - type: "image"
         src: "/usr/share/icons/hicolor/48x48/apps/firefox-esr.png"
-    on_click: "!/home/dvogel/firefox/firefox -ProfileManager"
+    on_click: "!/home/dvogel/opt/bin/firefox -ProfileManager"
+    icon_size: 16
   launch-nautilus: &launch-nautilus
     type: "button"
     name: "launch-nautilus"
@@ -22,99 +24,102 @@ _launchers:
       - type: "image"
         src: "/usr/share/icons/gnome-human/32x32/apps/nautilus.png"
     on_click: "!nautilus"
+    icon_size: 16
   launch-signal: &launch-signal
     type: "button"
     name: "launch-signal"
+    show_if: "command -v desktop-signal-beta"
     widgets:
       - type: "image"
         src: "/usr/share/icons/hicolor/128x128/apps/signal-desktop-beta.png"
     on_click: "!signal-desktop-beta --password-store=gnome-libsecret"
+    icon_size: 16
   launch-rustfolio: &launch-rustfolio
     type: "button"
     name: "launch-rustfolio"
+    show_if: "command -v rustfolio"
     widgets:
       - type: "image"
         src: "/home/dvogel/devel/rustfolio/icons/folder-icon.png"
     on_click: "!rustfolio"
+    icon_size: 16
   launch-steam: &launch-steam
     type: "button"
     name: "launch-steam"
+    show_if: "command -v steam"
     widgets:
       - type: "image"
         src: "/home/dvogel/.local/share/icons/hicolor/256x256/apps/steam.png"
     on_click: "!/home/dvogel/bin/steamwrapper"
+    icon_size: 16
+
+_defaultMenu: &defaultMenu
+  name: "defaultMenu"
+  position: "top"
+  height: 24
+  start:
+    - type: "workspaces"
+      orientation: "horizontal"
+    - type: "custom"
+      name: "app-quicklaunch"
+      class: "app-quicklaunch"
+      bar:
+        - *launch-kitty
+        - *launch-firefox
+        - *launch-nautilus
+        - *launch-signal
+        - *launch-rustfolio
+        - *launch-steam
+  center:
+    - type: "clock"
+      format: "%a, %d. %b  %I:%M %p"
+      orientation: "horizontal"
+      justify: "center"
+  end:
+    - type: "volume"
+    - type: "battery"
+      show_if: "[ -e /sys/class/power_supply/BAT* ]"
+      icon_size: 16
+    - type: "custom"
+      name: power-menu
+      class: power-menu
+      bar:
+        - type: button
+          name: power-btn
+          label: "⏻"
+          on_click: "popup:toggle"
+      popup:
+        - type: box
+          name: power-menu-popup
+          orientation: vertical
+          widgets:
+            - type: label
+              name: header
+              class: header
+              label: Power menu
+            - type: box
+              name: buttons
+              orientation: vertical
+              widgets:
+                - type: button
+                  label: <span>🔒 Lock</span>
+                  on_click: '!ironbar bar defaultMenu hide-popup; swaylock'
+                - type: button
+                  label: <span>🚪 Logout</span>
+                  on_click: '!systemctl --user stop niri.service'
+                - type: button
+                  label: <span>💤 Suspend</span>
+                  on_click: '!ironbar bar defaultMenu hide-popup; systemctl suspend'
+                - type: button
+                  label: <span>⥮ Reboot</span>
+                  on_click: '!ironbar bar defaultMenu hide-popup; systemctl reboot'
+                - type: button
+                  label: <span>⏻ Shutdown</span>
+                  on_click: '!shutdown now'
 
 monitors:
-  defaultMenu: &defaultMenu
-    name: "defaultMenu"
-    position: "top"
-    height: 42
-    start:
-      - type: "workspaces"
-        orientation: "horizontal"
-      - type: "custom"
-        name: "app-quicklaunch"
-        class: "app-quicklaunch"
-        bar:
-          - *launch-kitty
-          - *launch-firefox
-          - *launch-nautilus
-          - *launch-signal
-          - *launch-rustfolio
-          - *launch-steam
-    center:
-      - type: "clock"
-        format: "%a, %d. %b  %I:%M %p"
-        orientation: "horizontal"
-        justify: "center"
-    end:
-      - type: "volume"
-      - type: "battery"
-        show_if: "[ -f /sys/class/power_supply/BAT0 ]"
-        icon_size: 24
-      - type: "custom"
-        name: power-menu
-        class: power-menu
-        bar:
-          - type: button
-            name: power-btn
-            label: "⏻"
-            on_click: "popup:toggle"
-        popup:
-          - type: box
-            name: power-menu-popup
-            orientation: vertical
-            widgets:
-              - type: label
-                name: header
-                class: header
-                label: Power menu
-              - type: box
-                name: buttons
-                orientation: vertical
-                widgets:
-                  - type: button
-                    label: <span>🔒 Lock</span>
-                    on_click: '!ironbar bar defaultMenu hide-popup; swaylock'
-                  - type: button
-                    label: <span>🚪 Logout</span>
-                    on_click: '!systemctl --user stop niri.service'
-                  - type: button
-                    label: <span>💤 Suspend</span>
-                    on_click: '!ironbar bar defaultMenu hide-popup; systemctl suspend'
-                  - type: button
-                    label: <span>⥮ Reboot</span>
-                    on_click: '!ironbar bar defaultMenu hide-popup; systemctl reboot'
-                  - type: button
-                    label: <span>⏻ Shutdown</span>
-                    on_click: '!shutdown now'
-  eDP-1:
-    *defaultMenu
-  DP-1:
-    *defaultMenu
-  DP-2: 
-    *defaultMenu
+  eDP-1: *defaultMenu
+  DP-1: *defaultMenu
+  DP-2: *defaultMenu
 
-position: "top"
-height: 42
 # vim: set ts=2 sw=2 sts=2 expandtab:

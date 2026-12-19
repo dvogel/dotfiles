@@ -29,12 +29,23 @@ def GetYamlIndent()
   endif
 enddef
 
+def EndsWith(str: string, suffix: string): bool
+  return len(suffix) <= len(str) && str[len(str) - len(suffix) :] ==# suffix
+enddef
+
 if exists(':JsonSchemaForBuffer') == 2
   var path = expand('%:p')->tr('\', '/')
   if path->stridx('/.github/workflows/') >= 0
     JsonSchemaForBuffer github-workflow.json
   elseif path->stridx('/.github/actions/') >= 0
     JsonSchemaForBuffer github-action.json
+  endif
+endif
+
+if EndsWith(expand('%:p'), "/.config/ironbar/config.yaml")
+  var schemaPath = expand('%:p:h') .. "/schema.json"
+  if filereadable(schemaPath)
+    execute "JsonSchemaForBuffer " .. schemaPath
   endif
 endif
 
