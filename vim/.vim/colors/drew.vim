@@ -507,6 +507,8 @@ highlight GBufExBasename guifg=drew_tan ctermfg=yellow
 
 
 highlight link rustStorage StorageClass
+highlight rustSafety guifg=drew_barbiepink gui=NONE ctermfg=LightBlue
+highlight rustTodo guifg=drew_barbiepink gui=NONE ctermfg=LightRed
 highlight rustAttribute guifg=drew_raspberry_plum ctermfg=Magenta
 highlight rustLifetime guifg=drew_grape ctermfg=Magenta
 highlight rustModPath guifg=drew_slateblue ctermfg=DarkGray
