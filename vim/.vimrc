@@ -318,7 +318,8 @@ function! AckWordInProjectRoot (word)
 endfunction
 
 nmap <leader>gm /\v[<>=]{6,}<CR>
-command! CopyFilenameToClipboard call setreg('+', expand("%"))
+command! CopyFilenameToClipboard call setreg('+', expand("%")) | echo 'Copied to clipboard: ' . getreg('*')
+nmap <Leader>cf :CopyFilenameToClipboard<CR>
 command! -bang -nargs=* AckRel call AckWordInProjectRoot(<q-args>)
 nmap <Leader>ag :AckRel<CR>
 nmap <Leader>vws :'<,'>s/[ \t]\+$//<CR>
