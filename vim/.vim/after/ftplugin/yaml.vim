@@ -40,13 +40,14 @@ if exists(':JsonSchemaForBuffer') == 2
   elseif path->stridx('/.github/actions/') >= 0
     JsonSchemaForBuffer github-action.json
   endif
-endif
 
-if EndsWith(expand('%:p'), "/.config/ironbar/config.yaml")
-  var schemaPath = expand('%:p:h') .. "/schema.json"
-  if filereadable(schemaPath)
-    execute "JsonSchemaForBuffer " .. schemaPath
+  if EndsWith(expand('%:p'), "/.config/ironbar/config.yaml")
+    var schemaPath = expand('%:p:h') .. "/schema.json"
+    if filereadable(schemaPath)
+      execute "JsonSchemaForBuffer " .. schemaPath
+    endif
   endif
 endif
+
 
 # vim:set sw=2:
