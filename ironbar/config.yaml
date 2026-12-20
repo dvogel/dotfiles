@@ -9,9 +9,19 @@ _launchers:
         src: "/usr/share/icons/hicolor/256x256/apps/kitty.png"
     on_click: "!kitty"
     icon_size: 16
-  launch-firefox: &launch-firefox
+  launch-firefox-home: &launch-firefox-home
     type: "button"
-    name: "launch-firefox"
+    name: "launch-firefox-home"
+    show_if: "[ -f /home/dvogel/firefox/firefox ]"
+    widgets:
+      - type: "image"
+        src: "/home/dvogel/firefox/browser/chrome/icons/default/default48.png"
+    on_click: "!/home/dvogel/firefox/firefox -ProfileManager"
+    icon_size: 16
+  launch-firefox-opt: &launch-firefox-opt
+    type: "button"
+    name: "launch-firefox-opt"
+    show_if: "[ -f /home/dvogel/opt/bin/firefox ]"
     widgets:
       - type: "image"
         src: "/usr/share/icons/hicolor/48x48/apps/firefox-esr.png"
@@ -28,7 +38,7 @@ _launchers:
   launch-signal: &launch-signal
     type: "button"
     name: "launch-signal"
-    show_if: "command -v desktop-signal-beta"
+    show_if: "command -v signal-desktop-beta"
     widgets:
       - type: "image"
         src: "/usr/share/icons/hicolor/128x128/apps/signal-desktop-beta.png"
@@ -46,7 +56,7 @@ _launchers:
   launch-steam: &launch-steam
     type: "button"
     name: "launch-steam"
-    show_if: "command -v steam"
+    show_if: "command -v steamwrapper"
     widgets:
       - type: "image"
         src: "/home/dvogel/.local/share/icons/hicolor/256x256/apps/steam.png"
@@ -65,7 +75,8 @@ _defaultMenu: &defaultMenu
       class: "app-quicklaunch"
       bar:
         - *launch-kitty
-        - *launch-firefox
+        - *launch-firefox-home
+        - *launch-firefox-opt
         - *launch-nautilus
         - *launch-signal
         - *launch-rustfolio
