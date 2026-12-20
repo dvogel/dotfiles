@@ -97,8 +97,47 @@ def SelectDestinationFile(Callback: func, options: dict<any>): void
     })
 enddef
 
+def SelectSpan(bufnr: number, pathSeg: dict<any>, options: dict<any>): void
+    var start = [bufnr(), pathSeg.start.line, pathSeg.start.column, 0]
+    var end = [bufnr(), pathSeg.end.line, pathSeg.end.column, 0]
+    call setpos('.', start)
+    normal! v
+    call setpos('.', end)
+enddef
+
+def ShowRcotSelectMenu(path: list<dict<any>>, options: dict<any>): void
+    var rcotSelectMenu = []
+
+    for pathSeg in path
+        extend(rcotSelectMenu, [
+            [
+                pathSeg.label,
+                function("SelectSpan", [
+                    bufnr(),
+                    pathSeg
+                ])
+            ]
+        ])
+    endfor
+
+    if len(rcotSelectMenu) > 0
+        cmdmenu.ShowCmdMenu("RCOT: Select", rcotSelectMenu, {})
+    endif
+enddef
+
 def ShowRcotMenu(msg: dict<any>): void
     var rcotMenu = []
+
+    if len(msg.path) > 0
+        extend(rcotMenu, [
+            [
+                "Select",
+                function("ShowRcotSelectMenu", [
+                    msg.path
+                ])
+            ]
+        ])
+    endif
 
     for pathSeg in msg.path
         if pathSeg.label == "ItemFn" && pathSeg.text != v:null
